@@ -43,7 +43,6 @@ export default function CloudWorkspace({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [companyName, setCompanyName] = useState("");
-  const [inviteCode, setInviteCode] = useState("");
   const [message, setMessage] = useState("");
   const [syncMessage, setSyncMessage] = useState("Preparando sincronização…");
   const [lastSync, setLastSync] = useState("");
@@ -152,8 +151,8 @@ export default function CloudWorkspace({ children }: { children: ReactNode }) {
     setBusy(true); setMessage("");
     try {
       if (mode === "signup") {
-        if (!inviteCode.trim() && !companyName.trim()) throw new Error("Informe o nome da empresa ou um código de convite.");
-        const { data, error } = await client.auth.signUp({ email: email.trim(), password, options: { data: { company_name: companyName.trim(), invite_code: inviteCode.trim().toUpperCase() } } });
+        if (!companyName.trim()) throw new Error("Informe o nome da empresa.");
+        const { data, error } = await client.auth.signUp({ email: email.trim(), password, options: { data: { company_name: companyName.trim() } } });
         if (error) throw error;
         if (!data.session) setMessage("Conta criada. Confirme seu e-mail e depois entre no LOGI BARCODE. A empresa ou o vínculo será criado automaticamente.");
         else setMessage("Conta criada. Preparando o acesso à empresa…");
@@ -169,17 +168,17 @@ export default function CloudWorkspace({ children }: { children: ReactNode }) {
 
   if (loading) return <div style={styles.center}><div style={styles.loginCard}><Cloud size={30}/><h2>LOGI BARCODE</h2><p>Preparando seu acesso seguro…</p></div></div>;
   if (!user || !member) return <div style={styles.center}><form onSubmit={submit} style={styles.loginCard}>
-    <div style={styles.logo}><Cloud size={25}/></div><div style={styles.kicker}>GESTÃO LOGÍSTICA EM NUVEM</div><h1>{mode === "login" ? "Entrar no LOGI BARCODE" : "Criar acesso"}</h1><p style={styles.muted}>Seus cadastros ficam separados por empresa e sincronizados entre os usuários autorizados.</p>
+    <div style={styles.logo}><Cloud size={25}/></div><div style={styles.kicker}>GESTÃO LOGÍSTICA EM NUVEM</div><h1>{mode === "login" ? "Entrar no LOGI BARCODE" : "Criar acesso"}</h1><p style={styles.muted}>{mode === "signup" ? "Crie sua conta e o espaço da sua empresa. O cadastro é aberto e não exige convite." : "Entre com seu e-mail e senha para acessar os dados da sua empresa."}</p>
     <label style={styles.label}>E-mail<input style={styles.input} type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="seu@email.com"/></label>
     <label style={styles.label}>Senha<input style={styles.input} type="password" minLength={6} autoComplete={mode === "login" ? "current-password" : "new-password"} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"/></label>
-    {mode === "signup" && <><label style={styles.label}>Nome da empresa (para criar uma empresa nova)<input style={styles.input} value={companyName} onChange={e=>setCompanyName(e.target.value)} placeholder="Ex.: Minha empresa"/></label><div style={styles.or}>OU entre em uma empresa existente</div><label style={styles.label}>Código de convite<input style={styles.input} value={inviteCode} onChange={e=>setInviteCode(e.target.value.toUpperCase())} placeholder="Código fornecido pelo administrador"/></label></>}
+    {mode === "signup" && <label style={styles.label}>Nome da empresa<input style={styles.input} value={companyName} onChange={e=>setCompanyName(e.target.value)} placeholder="Ex.: Minha empresa" required/></label>}
     {message && <p role="alert" style={styles.message}>{message}</p>}
     <button style={styles.primary} disabled={busy}>{busy ? "Aguarde…" : mode === "login" ? "Entrar" : "Criar conta"}</button>
     <button type="button" style={styles.switch} onClick={()=>{setMode(mode === "login" ? "signup" : "login");setMessage("");}}>{mode === "login" ? "Primeiro acesso? Criar conta" : "Já tenho conta · Entrar"}</button>
   </form></div>;
 
   return <div>
-    <div style={styles.cloudBar}><div style={styles.cloudInfo}><span style={styles.onlineDot}/><strong>{title}</strong><small><Users size={13}/> {member.role === "owner" ? "Administrador" : "Usuário"} · {syncMessage}</small>{lastSync && <small>Última sincronização: {lastSync}</small>}{member.companies?.invite_code && <small>Código para adicionar usuário: <b>{member.companies.invite_code}</b></small>}</div><div style={styles.cloudActions}><button style={styles.syncButton} onClick={()=>void syncNow()} disabled={busy}><RefreshCw size={16}/> Sincronizar</button><button style={styles.logoutButton} onClick={()=>void logout()} disabled={busy}><LogOut size={16}/> Sair</button></div></div>
+    <div style={styles.cloudBar}><div style={styles.cloudInfo}><span style={styles.onlineDot}/><strong>{title}</strong><small><Users size={13}/> {member.role === "owner" ? "Administrador" : "Usuário"} · {syncMessage}</small>{lastSync && <small>Última sincronização: {lastSync}</small>}</div><div style={styles.cloudActions}><button style={styles.syncButton} onClick={()=>void syncNow()} disabled={busy}><RefreshCw size={16}/> Sincronizar</button><button style={styles.logoutButton} onClick={()=>void logout()} disabled={busy}><LogOut size={16}/> Sair</button></div></div>
     {children}
   </div>;
 }
@@ -191,7 +190,6 @@ const styles = {
   muted: { margin: "0 0 8px", color: "#69788d", fontSize: 13, lineHeight: 1.5 },
   label: { display: "grid", gap: 6, fontSize: 12, fontWeight: 800, color: "#30435d" },
   input: { width: "100%", height: 48, border: "1px solid #cdd8e5", borderRadius: 10, padding: "0 12px", boxSizing: "border-box", fontSize: 15, background: "#fff", color: "#13233a" },
-  or: { textAlign: "center", fontSize: 11, color: "#78879a", fontWeight: 800 },
   primary: { height: 52, border: 0, borderRadius: 11, background: "#1769df", color: "#fff", fontSize: 15, fontWeight: 900, cursor: "pointer", marginTop: 4 },
   switch: { minHeight: 44, border: 0, background: "transparent", color: "#1769df", fontWeight: 800, cursor: "pointer" },
   message: { padding: 12, borderRadius: 9, background: "#fff4e5", color: "#8a4b00", fontSize: 12, lineHeight: 1.5, margin: 0 },
