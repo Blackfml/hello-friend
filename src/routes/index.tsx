@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import LogiBarcode from "./logi-v23";
 import "./logix-theme.css";
-import { PackagePlus } from "lucide-react";
+import { PackagePlus, ScanLine } from "lucide-react";
 
 function Home(){
   return <div style={{position:"relative"}}>
     <LogiBarcode/>
+    <button className="primary-btn" onClick={()=>window.location.href="/wms"} style={{position:"fixed",left:18,bottom:18,zIndex:80,display:"inline-flex",alignItems:"center",gap:7}}><ScanLine size={16}/> Operação WMS</button>
     <button
       className="secondary-btn"
       onClick={()=>window.location.href="/nf-lotes"}

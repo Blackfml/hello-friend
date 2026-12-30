@@ -17,6 +17,7 @@ import { Route as LogiV24RouteImport } from './routes/logi-v24'
 import { Route as NfLotesRouteImport } from './routes/nf-lotes'
 import { Route as TesteLeituraRouteImport } from './routes/teste-leitura'
 import { Route as TesteTelaRouteImport } from './routes/teste-tela'
+import { Route as WmsRouteImport } from './routes/wms'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +59,11 @@ const TesteTelaRoute = TesteTelaRouteImport.update({
   path: '/teste-tela',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WmsRoute = WmsRouteImport.update({
+  id: '/wms',
+  path: '/wms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/nf-lotes': typeof NfLotesRoute
   '/teste-leitura': typeof TesteLeituraRoute
   '/teste-tela': typeof TesteTelaRoute
+  '/wms': typeof WmsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -89,6 +96,8 @@ export interface FileRoutesById {
   '/nf-lotes': typeof NfLotesRoute
   '/teste-leitura': typeof TesteLeituraRoute
   '/teste-tela': typeof TesteTelaRoute
+
+  '/wms': typeof WmsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/nf-lotes'
     | '/teste-leitura'
     | '/teste-tela'
+    | '/wms'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/nf-lotes'
     | '/teste-leitura'
     | '/teste-tela'
+    | '/wms'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/nf-lotes'
     | '/teste-leitura'
     | '/teste-tela'
+    | '/wms'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +144,7 @@ export interface RootRouteChildren {
   NfLotesRoute: typeof NfLotesRoute
   TesteLeituraRoute: typeof TesteLeituraRoute
   TesteTelaRoute: typeof TesteTelaRoute
+  WmsRoute: typeof WmsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TesteTelaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wms': {
+      id: '/wms'
+      path: '/wms'
+      fullPath: '/wms'
+      preLoaderRoute: typeof WmsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +224,7 @@ const rootRouteChildren: RootRouteChildren = {
   NfLotesRoute: NfLotesRoute,
   TesteLeituraRoute: TesteLeituraRoute,
   TesteTelaRoute: TesteTelaRoute,
+  WmsRoute: WmsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

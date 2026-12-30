@@ -50,8 +50,8 @@ export function mergeWithoutDuplicates<T extends { id: string }>(existing: T[], 
 
 const nfLineSchema = z.object({
   id: z.string().min(1), company: z.enum(["Pharma", "Aspen", "Viatris"]),
-  name: z.string().min(1), code: z.string().min(1), lot: z.string().min(1),
-  expiry: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), quantity: z.number().int().positive(),
+  name: z.string().min(1), code: z.string().min(1), lot: z.string().default(""),
+  expiry: z.string().default(""), quantity: z.number().int().nonnegative(),
 }).passthrough();
 export const nfBatchSchema = z.object({
   id: z.string().min(1), nf: z.string().trim().min(1), createdAt: z.string(),
@@ -60,6 +60,11 @@ export const nfBatchSchema = z.object({
 export const backupSchema = z.object({
   app: z.literal("LOGI BARCODE"), version: z.literal(1), exportedAt: z.string(),
   products: z.array(productSchema), nfBatches: z.array(nfBatchSchema),
+  nfeImports: z.array(z.record(z.string(), z.unknown())).optional().default([]),
+  orders: z.array(z.record(z.string(), z.unknown())).optional().default([]),
+  receivingSessions: z.array(z.record(z.string(), z.unknown())).optional().default([]),
+  receivingEvents: z.array(z.record(z.string(), z.unknown())).optional().default([]),
+  receivingOutbox: z.array(z.record(z.string(), z.unknown())).optional().default([]),
 });
 
 export function parseBackup(text: string) {
