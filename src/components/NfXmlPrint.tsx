@@ -19,7 +19,7 @@ function parseXml(source:string){
  const doc=new DOMParser().parseFromString(source,"application/xml");
  if(doc.querySelector("parsererror")||!doc.documentElement||doc.documentElement.localName==="parsererror")throw new Error("O arquivo não é um XML válido ou está corrompido. Confira o arquivo da NF-e e tente novamente.");
  const info=all(doc.documentElement,"infNFe")[0];if(!info)throw new Error("XML inválido: não foi encontrado o grupo infNFe da NF-e.");
- const ide=all(info,"ide")[0],emit=all(info,"emit")[0];
+ const ide=all(info,"ide")[0]||null,emit=all(info,"emit")[0]||null;
  const nf=text(ide,"nNF")||text(doc.documentElement,"nNF"),supplier=text(emit,"xNome")||"Fornecedor não informado";
  const details=all(info,"det");if(!details.length)throw new Error("A NF-e não contém itens no grupo det.");
  const rows:Omit<PrintRow,"id"|"productId"|"copies"|"error">[]=[];
