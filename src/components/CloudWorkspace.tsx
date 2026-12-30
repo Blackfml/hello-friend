@@ -49,14 +49,22 @@ export default function CloudWorkspace({ children }: { children: ReactNode }) {
   const [lastSync, setLastSync] = useState("");
 
   const loadMember = useCallback(async (userId: string) => {
-    const { data, error } = await client.from("company_members").select("company_id,role,companies(name,invite_code)").eq("user_id", userId).maybeSingle();
-    if (error) throw error;
-    setMember(data || null);
-    return data || null;
+    try {
+      const { data, error } = await client.from("company_members").select("company_id,role,companies(name,invite_code)").eq("user_id", userId).maybeSingle();
+      if (error) throw error;
+      setMember(data || null);
+      if (data) localStorage.setItem("logi-cloud-member", JSON.stringify({ userId, member: data }));
+      return data || null;
+    } catch (error) {
+      const cached = JSON.parse(localStorage.getItem("logi-cloud-member") || "null");
+      if (cached?.userId === userId && cached.member) { setMember(cached.member); return cached.member; }
+      throw error;
+    }
   }, []);
 
   const syncNow = useCallback(async () => {
     if (!user || !member) return;
+    if (typeof navigator !== "undefined" && !navigator.onLine) { setSyncMessage("Offline · dados guardados neste aparelho."); return; }
     setBusy(true);
     setSyncMessage("Sincronizando cadastros…");
     try {
