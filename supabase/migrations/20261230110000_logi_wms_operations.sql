@@ -62,3 +62,7 @@ exception when duplicate_object then null; when undefined_object then null;
 end $$;
 
 alter table public.warehouse_receiving_events add column if not exists expiry text not null default '';
+
+drop policy if exists "Operators can undo own receiving events" on public.warehouse_receiving_events;
+create policy "Operators can undo own receiving events" on public.warehouse_receiving_events for delete to authenticated using(public.is_company_member(company_id) and user_id=auth.uid());
+grant delete on public.warehouse_receiving_events to authenticated;
