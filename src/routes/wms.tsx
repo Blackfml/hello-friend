@@ -19,7 +19,7 @@ const read=<T,>(key:string,fallback:T):T=>{if(typeof localStorage==="undefined")
 const write=(key:string,value:unknown)=>{if(typeof localStorage!=="undefined")localStorage.setItem(key,JSON.stringify(value))};
 const uuid=()=>crypto.randomUUID();
 const dateISO=(v:string)=>{if(!v)return "";if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;const m=v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:v};
-function validGtin(value:string){if(!/^\\d{14}$/.test(value))return false;const digits=value.slice(0,13).split("").reverse().map(Number);const sum=digits.reduce((total,digit,index)=>total+digit*(index%2===0?3:1),0);return (10-(sum%10))%10===Number(value[13])}
+function validGtin(value:string){if(!/^\d{14}$/.test(value))return false;const digits=value.slice(0,13).split("").reverse().map(Number);const sum=digits.reduce((total,digit,index)=>total+digit*(index%2===0?3:1),0);return (10-(sum%10))%10===Number(value[13])}
 const dateBR=(v:string)=>{const m=v?.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+"/"+m[2]+"/"+m[1]:v||"—"};
 const localName=(el:Element,name:string)=>el.localName===name;
 const firstText=(el:Element|null,name:string)=>el?Array.from(el.getElementsByTagName("*")).find(x=>localName(x,name))?.textContent?.trim()||"": "";
