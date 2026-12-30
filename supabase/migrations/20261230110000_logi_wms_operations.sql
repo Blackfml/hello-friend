@@ -68,3 +68,9 @@ create policy "Operators can undo own receiving events" on public.warehouse_rece
 grant delete on public.warehouse_receiving_events to authenticated;
 
 create unique index if not exists warehouse_receiving_sessions_company_nf_uidx on public.warehouse_receiving_sessions(company_id,nf);
+
+create unique index if not exists warehouse_receiving_sessions_company_id_uidx on public.warehouse_receiving_sessions(company_id,id);
+do $$ begin
+ alter table public.warehouse_receiving_events add constraint warehouse_receiving_events_same_company_fk foreign key(company_id,session_id) references public.warehouse_receiving_sessions(company_id,id) on delete cascade;
+exception when duplicate_object then null;
+end $$;
