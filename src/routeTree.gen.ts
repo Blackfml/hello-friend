@@ -96,6 +96,8 @@ export interface FileRoutesById {
   '/nf-lotes': typeof NfLotesRoute
   '/teste-leitura': typeof TesteLeituraRoute
   '/teste-tela': typeof TesteTelaRoute
+
+  '/wms': typeof WmsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
