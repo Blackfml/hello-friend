@@ -12,6 +12,11 @@ export default function BackupControls({ onImported }: { onImported: () => void 
         app: "LOGI BARCODE", version: 1, exportedAt: new Date().toISOString(),
         products: JSON.parse(localStorage.getItem("logi-barcode-products") || "[]"),
         nfBatches: JSON.parse(localStorage.getItem("logi-barcode-nf-batches") || "[]"),
+        nfeImports: JSON.parse(localStorage.getItem("logi-nfe-imports") || "[]"),
+        orders: JSON.parse(localStorage.getItem("logi-orders") || "[]"),
+        receivingSessions: JSON.parse(localStorage.getItem("logi-receipt-sessions") || "[]"),
+        receivingEvents: JSON.parse(localStorage.getItem("logi-receipt-events") || "[]"),
+        receivingOutbox: JSON.parse(localStorage.getItem("logi-receipt-outbox") || "[]"),
       });
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -47,8 +52,18 @@ export default function BackupControls({ onImported }: { onImported: () => void 
         else localStorage.setItem("logi-barcode-nf-batches", oldNfs);
         throw error;
       }
+      const mergeById = (key: string, incoming: Record<string, unknown>[]) => {
+        const existing = JSON.parse(localStorage.getItem(key) || "[]") as Record<string, unknown>[];
+        const ids = new Set(existing.map(row => String(row.id || "")));
+        const additions = incoming.filter(row => row.id && !ids.has(String(row.id)));
+        localStorage.setItem(key, JSON.stringify([...existing, ...additions]));
+        return { added: additions.length, skipped: incoming.length - additions.length };
+      };
+      const extras = [mergeById("logi-nfe-imports", backup.nfeImports), mergeById("logi-orders", backup.orders), mergeById("logi-receipt-sessions", backup.receivingSessions), mergeById("logi-receipt-events", backup.receivingEvents), mergeById("logi-receipt-outbox", backup.receivingOutbox)];
       onImported();
-      setMessage(`Importados ${products.added} produto(s) e ${batches.added} NF(s). Repetidos ignorados: ${products.skipped + batches.skipped}. Cadastros anteriores preservados.`);
+      window.dispatchEvent(new Event("logi-cloud-data-updated"));
+      const extraAdded = extras.reduce((n, x) => n + x.added, 0);
+      setMessage("Importados " + products.added + " produto(s), " + batches.added + " NF(s) e " + extraAdded + " registro(s) operacionais. Repetidos ignorados: " + (products.skipped + batches.skipped + extras.reduce((n, x) => n + x.skipped, 0)) + ". Cadastros anteriores preservados.");
     } catch {
       setMessage("Backup inválido, incompatível ou sem espaço no aparelho. Use um backup JSON exportado pelo LOGI BARCODE (até 10 MB). Nenhum cadastro foi substituído.");
     } finally {
@@ -57,7 +72,7 @@ export default function BackupControls({ onImported }: { onImported: () => void 
     }
   };
   return <div className="backup-controls">
-    <div><strong>Backup de produtos e notas fiscais</strong><p>Exporta os dados deste aparelho. Ao importar, mantém os cadastros existentes e ignora repetidos.</p></div>
+    <div><strong>Backup completo do LOGI BARCODE</strong><p>Exporta produtos, NFs, pedidos, conferências e leituras. A importação preserva os dados existentes e ignora registros repetidos.</p></div>
     <div className="backup-buttons">
       <button className="secondary-btn" onClick={exportBackup} disabled={busy}><Download size={18} /> Exportar backup</button>
       <button className="primary-btn" onClick={() => input.current?.click()} disabled={busy}><Upload size={18} /> {busy ? "Importando…" : "Importar backup"}</button>
