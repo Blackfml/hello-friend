@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import JsBarcode from "jsbarcode";
 import { ArrowLeft, Barcode, Camera, FileSpreadsheet, FileText, Import, Package, Printer, ScanLine, ShoppingCart, X } from "lucide-react";
 import { supabase } from "../integrations/supabase/client";
@@ -9,9 +9,9 @@ type Product = { id:string; company:string; name:string; code:string; ean?:strin
 type NfLot = { id:string; company:string; name:string; code:string; ean?:string; eanTrib?:string; unit?:string; unitTrib?:string; quantity:number; quantityTrib?:number; lot:string; expiry:string; manufacture?:string; unitsPerBox?:number|null };
 type NfBatch = { id:string; nf:string; accessKey?:string; supplier?:string; createdAt:string; lines:NfLot[] };
 type ScanEvent = { id:string; sessionId:string; code:string; lot:string; quantity:number; unit:"UN"|"CX"; damaged:boolean; expiry?:string; userId:string; userName:string; createdAt:string; synced?:boolean };
-type ReceiptSession = { id:string; nf:string; createdAt:string; expected:NfLot[]; blind:boolean; companyId?:string; createdBy?:string };
+type ReceiptSession = { id:string; nf:string; createdAt:string; expected:NfLot[]; blind:boolean; companyId?:string | undefined; createdBy?:string | undefined };
 type OrderLine = { id:string; productId:string; code:string; name:string; lot:string; expiry:string; units:number; unitsPerBox:number|null; cases:number; remainder:number; fractionBox:boolean; pickedUnits?:number };
-type Order = { id:string; number:string; customer:string; expectedVolumes:number|null; lines:OrderLine[]; volumes:{number:number;fraction:boolean;contents:string[]}[]; createdAt:string; companyId?:string };
+type Order = { id:string; number:string; customer:string; expectedVolumes:number|null; lines:OrderLine[]; volumes:{number:number;fraction:boolean;contents:string[]}[]; createdAt:string; companyId?:string | undefined };
 type CompanyContext = { companyId:string; userId:string; email:string };
 const PRODUCTS="logi-barcode-products", BATCHES="logi-barcode-nf-batches", IMPORTS="logi-nfe-imports", SESSIONS="logi-receipt-sessions", EVENTS="logi-receipt-events", ORDERS="logi-orders", QUEUE="logi-receipt-outbox";
 const client=supabase as any;
@@ -60,7 +60,7 @@ function LabelSheet({order,volumes,size}:{order:Order;volumes:number[];size:stri
 
 function ProductLabelSheet({rows,products,size}:{rows:OrderLine[];products:Product[];size:string}){return <div className={"wms-print-root "+size}>{rows.map((line,i)=>{const p=products.find(x=>x.id===line.productId)||products.find(x=>x.code===line.code);const raw=p?.boxGtin||p?.ean||"";const candidate=raw?raw.padStart(14,"0"):"";const gtin=candidate&&validGtin(candidate)?candidate:"";const date=(line.expiry||"").replace(/-/g,"").slice(2);const gs1=gtin&&date.length===6&&line.lot?"\u00f101"+gtin+"17"+date+"10"+line.lot:line.code;return <section className="wms-volume-label wms-product-label" key={line.id||i}><b>{line.name}</b><span>{gtin?"GS1-128 · (01) GTIN (17) VAL (10) LOTE":"CODE 128 · CÓDIGO INTERNO"}</span><BarcodeSvg value={gs1}/><strong>{line.code} · LOTE {line.lot}</strong><small>VALIDADE {dateBR(line.expiry)}</small></section>})}<style>{size==="thermal-100x50"?"@page{size:100mm 50mm;margin:0}":size==="thermal-100x150"?"@page{size:100mm 150mm;margin:0}":"@page{size:A4 portrait;margin:0}"}</style></div>}
 function ReportPrint({session,events}:{session:ReceiptSession;events:ScanEvent[]}){return <div className="wms-report-print"><h1>Relatório de conferência · NF {session.nf}</h1><p>Início: {new Date(session.createdAt).toLocaleString("pt-BR")}</p><table><thead><tr><th>Usuário</th><th>Data/hora</th><th>Código</th><th>Lote</th><th>Qtd.</th><th>Unid.</th><th>Avaria</th></tr></thead><tbody>{events.filter(e=>e.sessionId===session.id).map(e=><tr key={e.id}><td>{e.userName}</td><td>{new Date(e.createdAt).toLocaleString("pt-BR")}</td><td>{e.code}</td><td>{e.lot}</td><td>{e.quantity}</td><td>{e.unit}</td><td>{e.damaged?"Sim":"Não"}</td></tr>)}</tbody></table></div>}
-function StatusPill({children}:{children:string}){return <span className="wms-pill">{children}</span>}
+function StatusPill({children}:{children:ReactNode}){return <span className="wms-pill">{children}</span>}
 function WmsOperations(){
  const [tab,setTab]=useState<"inicio"|"nf"|"recebimento"|"pedido"|"etiquetas">("inicio");
  const [products,setProducts]=useState<Product[]>(()=>read(PRODUCTS,[]));
