@@ -60,3 +60,5 @@ do $$ begin
  alter publication supabase_realtime add table public.warehouse_receiving_events;
 exception when duplicate_object then null; when undefined_object then null;
 end $$;
+
+alter table public.warehouse_receiving_events add column if not exists expiry text not null default '';
