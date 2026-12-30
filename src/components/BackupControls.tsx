@@ -54,7 +54,7 @@ export default function BackupControls({ onImported }: { onImported: () => void 
       }
       const mergeById = (key: string, incoming: Record<string, unknown>[]) => {
         const existing = JSON.parse(localStorage.getItem(key) || "[]") as Record<string, unknown>[];
-        const ids = new Set(existing.map(row => String(row.id || "")));
+        const ids = new Set(existing.map(row => String(row["id"] || "")));
         const additions = incoming.filter(row => row.id && !ids.has(String(row.id)));
         localStorage.setItem(key, JSON.stringify([...existing, ...additions]));
         return { added: additions.length, skipped: incoming.length - additions.length };
