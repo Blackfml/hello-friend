@@ -13,7 +13,7 @@ const LINKS_KEY="logi-nf-xml-product-links-v1";
 const text=(node:Element|null,tag:string)=>node?Array.from(node.children).find(e=>e.localName===tag)?.textContent?.trim()||"": "";
 const all=(node:Element,tag:string)=>Array.from(node.getElementsByTagName("*")).filter(e=>e.localName===tag);
 const num=(value:string)=>{const n=Number(value.replace(",","."));return Number.isFinite(n)?n:0};
-const date=(value:string)=>/^\d{8}$/.test(value)?`${value.slice(0,4)}-${value.slice(4,6)}-${value.slice(6,8)}`:"";
+const date=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)?value:/^\d{8}$/.test(value)?`${value.slice(0,4)}-${value.slice(4,6)}-${value.slice(6,8)}`:"";
 const fmt=(value:string)=>value?value.split("-").reverse().join("/"):"Não informada";
 function parseXml(source:string){
  const doc=new DOMParser().parseFromString(source,"application/xml");
