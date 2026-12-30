@@ -15,7 +15,7 @@ function readArray(key: string): Record<string, any>[] {
 }
 function identity(type: "product" | "nf_batch", row: Record<string, any>) {
   if (type === "product") return JSON.stringify([String(row["company"] || "").trim().toLowerCase(), String(row["code"] || "").trim().toLowerCase(), String(row["lot"] || "").trim().toLowerCase()]);
-  const lines = Array.isArray(row["lines"]) ? row.lines.map((line: Record<string, any>) => [line["company"], line["code"], line["lot"], line["expiry"], line["quantity"]]).sort((a: any[], b: any[]) => JSON.stringify(a).localeCompare(JSON.stringify(b))) : [];
+  const lines = Array.isArray(row["lines"]) ? row["lines"].map((line: Record<string, any>) => [line["company"], line["code"], line["lot"], line["expiry"], line["quantity"]]).sort((a: any[], b: any[]) => JSON.stringify(a).localeCompare(JSON.stringify(b))) : [];
   return JSON.stringify([String(row["nf"] || "").trim().toLowerCase(), lines]);
 }
 function localRecords() {
