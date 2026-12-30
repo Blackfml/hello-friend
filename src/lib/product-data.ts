@@ -60,6 +60,11 @@ export const nfBatchSchema = z.object({
 export const backupSchema = z.object({
   app: z.literal("LOGI BARCODE"), version: z.literal(1), exportedAt: z.string(),
   products: z.array(productSchema), nfBatches: z.array(nfBatchSchema),
+  nfeImports: z.array(z.record(z.string(), z.unknown())).optional().default([]),
+  orders: z.array(z.record(z.string(), z.unknown())).optional().default([]),
+  receivingSessions: z.array(z.record(z.string(), z.unknown())).optional().default([]),
+  receivingEvents: z.array(z.record(z.string(), z.unknown())).optional().default([]),
+  receivingOutbox: z.array(z.record(z.string(), z.unknown())).optional().default([]),
 });
 
 export function parseBackup(text: string) {
