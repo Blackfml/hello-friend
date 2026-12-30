@@ -66,6 +66,7 @@ export default function CloudWorkspace({ children }: { children: ReactNode }) {
       const merged = mergeRecords(remote, local);
       localStorage.setItem(PRODUCT_KEY, JSON.stringify(merged.products));
       localStorage.setItem(NF_KEY, JSON.stringify(merged.batches));
+      window.dispatchEvent(new Event("logi-cloud-data-updated"));
 
       const remoteKeys = new Set(remote.map(row => row.record_type + ":" + row.identity_key));
       const additions = local.filter(row => !remoteKeys.has(row.record_type + ":" + row.identity_key)).map(row => ({ company_id: member.company_id, ...row }));
@@ -154,7 +155,7 @@ export default function CloudWorkspace({ children }: { children: ReactNode }) {
   </form></div>;
 
   return <div>
-    <div style={styles.cloudBar}><div style={styles.cloudInfo}><span style={styles.onlineDot}/><strong>{title}</strong><small><Users size={13}/> {member.role === "owner" ? "Administrador" : "Usuário"} · {syncMessage}</small>{lastSync && <small>Última sincronização: {lastSync}</small>}</div><div style={styles.cloudActions}><button style={styles.syncButton} onClick={()=>void syncNow()} disabled={busy}><RefreshCw size={16}/> Sincronizar</button><button style={styles.logoutButton} onClick={()=>void logout()} disabled={busy}><LogOut size={16}/> Sair</button></div></div>
+    <div style={styles.cloudBar}><div style={styles.cloudInfo}><span style={styles.onlineDot}/><strong>{title}</strong><small><Users size={13}/> {member.role === "owner" ? "Administrador" : "Usuário"} · {syncMessage}</small>{lastSync && <small>Última sincronização: {lastSync}</small>}{member.companies?.invite_code && <small>Código para adicionar usuário: <b>{member.companies.invite_code}</b></small>}</div><div style={styles.cloudActions}><button style={styles.syncButton} onClick={()=>void syncNow()} disabled={busy}><RefreshCw size={16}/> Sincronizar</button><button style={styles.logoutButton} onClick={()=>void logout()} disabled={busy}><LogOut size={16}/> Sair</button></div></div>
     {children}
   </div>;
 }
