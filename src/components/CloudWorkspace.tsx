@@ -14,13 +14,13 @@ function readArray(key: string): Record<string, any>[] {
   catch { return []; }
 }
 function identity(type: "product" | "nf_batch", row: Record<string, any>) {
-  if (type === "product") return JSON.stringify([String(row.company || "").trim().toLowerCase(), String(row.code || "").trim().toLowerCase(), String(row.lot || "").trim().toLowerCase()]);
-  const lines = Array.isArray(row.lines) ? row.lines.map((line: Record<string, any>) => [line.company, line.code, line.lot, line.expiry, line.quantity]).sort((a: any[], b: any[]) => JSON.stringify(a).localeCompare(JSON.stringify(b))) : [];
-  return JSON.stringify([String(row.nf || "").trim().toLowerCase(), lines]);
+  if (type === "product") return JSON.stringify([String(row["company"] || "").trim().toLowerCase(), String(row["code"] || "").trim().toLowerCase(), String(row["lot"] || "").trim().toLowerCase()]);
+  const lines = Array.isArray(row["lines"]) ? row.lines.map((line: Record<string, any>) => [line["company"], line["code"], line["lot"], line["expiry"], line["quantity"]]).sort((a: any[], b: any[]) => JSON.stringify(a).localeCompare(JSON.stringify(b))) : [];
+  return JSON.stringify([String(row["nf"] || "").trim().toLowerCase(), lines]);
 }
 function localRecords() {
   return [
-    ...readArray(PRODUCT_KEY).map(payload => ({ record_type: "product" as const, record_id: String(payload.id), identity_key: identity("product", payload), payload })),
+    ...readArray(PRODUCT_KEY).map(payload => ({ record_type: "product" as const, record_id: String(payload["id"]), identity_key: identity("product", payload), payload })),
     ...readArray(NF_KEY).map(payload => ({ record_type: "nf_batch" as const, record_id: String(payload.id), identity_key: identity("nf_batch", payload), payload })),
   ].filter(row => row.record_id && row.record_id !== "undefined");
 }
@@ -183,7 +183,7 @@ export default function CloudWorkspace({ children }: { children: ReactNode }) {
     {children}
   </div>;
 }
-const styles: Record<string, React.CSSProperties> = {
+const styles = {
   center: { minHeight: "100dvh", display: "grid", placeItems: "center", padding: 16, boxSizing: "border-box", background: "#f1f5fa", color: "#13233a", fontFamily: "system-ui, sans-serif" },
   loginCard: { width: "min(100%, 440px)", boxSizing: "border-box", background: "#fff", border: "1px solid #dce5ef", borderRadius: 18, padding: "clamp(20px, 5vw, 30px)", boxShadow: "0 14px 40px #10233b12", display: "grid", gap: 12 },
   logo: { width: 48, height: 48, display: "grid", placeItems: "center", background: "#eaf2ff", color: "#1769df", borderRadius: 14 },
@@ -201,4 +201,4 @@ const styles: Record<string, React.CSSProperties> = {
   cloudActions: { display: "flex", gap: 8 },
   syncButton: { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, minHeight: 42, padding: "0 12px", border: "1px solid #cbd8e8", borderRadius: 9, background: "#fff", color: "#1769df", fontWeight: 800, cursor: "pointer" },
   logoutButton: { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, minHeight: 42, padding: "0 12px", border: "1px solid #e4d5d5", borderRadius: 9, background: "#fff", color: "#a33c48", fontWeight: 800, cursor: "pointer" },
-};
+} satisfies Record<string, React.CSSProperties>;
