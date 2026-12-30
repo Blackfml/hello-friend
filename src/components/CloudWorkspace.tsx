@@ -21,7 +21,7 @@ function identity(type: "product" | "nf_batch", row: Record<string, any>) {
 function localRecords() {
   return [
     ...readArray(PRODUCT_KEY).map(payload => ({ record_type: "product" as const, record_id: String(payload["id"]), identity_key: identity("product", payload), payload })),
-    ...readArray(NF_KEY).map(payload => ({ record_type: "nf_batch" as const, record_id: String(payload.id), identity_key: identity("nf_batch", payload), payload })),
+    ...readArray(NF_KEY).map(payload => ({ record_type: "nf_batch" as const, record_id: String(payload["id"]), identity_key: identity("nf_batch", payload), payload })),
   ].filter(row => row.record_id && row.record_id !== "undefined");
 }
 function mergeRecords(remote: CloudRecord[], local: ReturnType<typeof localRecords>) {
