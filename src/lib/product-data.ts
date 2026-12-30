@@ -50,8 +50,8 @@ export function mergeWithoutDuplicates<T extends { id: string }>(existing: T[], 
 
 const nfLineSchema = z.object({
   id: z.string().min(1), company: z.enum(["Pharma", "Aspen", "Viatris"]),
-  name: z.string().min(1), code: z.string().min(1), lot: z.string().min(1),
-  expiry: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), quantity: z.number().int().positive(),
+  name: z.string().min(1), code: z.string().min(1), lot: z.string().default(""),
+  expiry: z.string().default(""), quantity: z.number().int().nonnegative(),
 }).passthrough();
 export const nfBatchSchema = z.object({
   id: z.string().min(1), nf: z.string().trim().min(1), createdAt: z.string(),
