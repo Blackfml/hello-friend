@@ -66,3 +66,5 @@ alter table public.warehouse_receiving_events add column if not exists expiry te
 drop policy if exists "Operators can undo own receiving events" on public.warehouse_receiving_events;
 create policy "Operators can undo own receiving events" on public.warehouse_receiving_events for delete to authenticated using(public.is_company_member(company_id) and user_id=auth.uid());
 grant delete on public.warehouse_receiving_events to authenticated;
+
+create unique index if not exists warehouse_receiving_sessions_company_nf_uidx on public.warehouse_receiving_sessions(company_id,nf);
