@@ -52,6 +52,7 @@ export default function CloudWorkspace({ children }: { children: ReactNode }) {
     const { data, error } = await client.from("company_members").select("company_id,role,companies(name,invite_code)").eq("user_id", userId).maybeSingle();
     if (error) throw error;
     setMember(data || null);
+    return data || null;
   }, []);
 
   const syncNow = useCallback(async () => {
@@ -59,6 +60,21 @@ export default function CloudWorkspace({ children }: { children: ReactNode }) {
     setBusy(true);
     setSyncMessage("Sincronizando cadastros…");
     try {
+      // Keep every tenant's local records in a separate namespace. The first login
+      // adopts the existing legacy data; switching companies snapshots the old tenant
+      // before loading the new tenant's local data.
+      const tenantMarker = "logi-barcode-active-company";
+      const previousCompany = localStorage.getItem(tenantMarker);
+      const scopedKeys = [PRODUCT_KEY, NF_KEY, "logi-nfe-imports", "logi-receipt-sessions", "logi-receipt-events", "logi-orders", "logi-receipt-outbox"];
+      if (previousCompany && previousCompany !== member.company_id) {
+        for (const key of scopedKeys) {
+          const current = localStorage.getItem(key);
+          if (current !== null) localStorage.setItem(key + ":company:" + previousCompany, current);
+          const next = localStorage.getItem(key + ":company:" + member.company_id);
+          if (next === null) localStorage.removeItem(key); else localStorage.setItem(key, next);
+        }
+      }
+      localStorage.setItem(tenantMarker, member.company_id);
       const { data: remoteRows, error: readError } = await client.from("warehouse_records").select("id,company_id,record_type,record_id,identity_key,payload,updated_at").eq("company_id", member.company_id);
       if (readError) throw readError;
       const remote = (remoteRows || []) as CloudRecord[];
@@ -109,7 +125,7 @@ export default function CloudWorkspace({ children }: { children: ReactNode }) {
     if (!user) { setMember(null); return; }
     let alive = true;
     setLoading(true);
-    loadMember(user.id).catch((error: unknown) => {
+    loadMember(user.id).then((data: any) => { if (data) localStorage.setItem("logi-company-context", JSON.stringify({ companyId: data.company_id, userId: user.id, email: user.email || "Operador" })); }).catch((error: unknown) => {
       console.error(error);
       if (alive) setMessage("Sua conta ainda não está vinculada a uma empresa. Saia e entre novamente ou fale com o administrador.");
     }).finally(() => { if (alive) setLoading(false); });
