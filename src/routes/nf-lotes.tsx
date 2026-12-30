@@ -50,7 +50,7 @@ function NfLotes(){
  const[printing,setPrinting]=useState<Batch|null>(null);
  const[notice,setNotice]=useState("");
  const[line,setLine]=useState({company:"Pharma" as Company,name:"",code:"",lot:"",expiry:"",quantity:"1"});
- useEffect(()=>localStorage.setItem(KEY,JSON.stringify(batches)),[batches]);
+ useEffect(()=>localStorage.setItem(KEY,JSON.stringify(batches)),[batches]);useEffect(()=>{const refresh=()=>{try{const value=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(value))setBatches(value)}catch{}};window.addEventListener("logi-cloud-data-updated",refresh);return()=>window.removeEventListener("logi-cloud-data-updated",refresh)},[]);
  useEffect(()=>{
   if(!printing)return;
   let cancelled=false;
